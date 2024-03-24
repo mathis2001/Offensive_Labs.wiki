@@ -40,4 +40,4 @@ https://github.com/mathis2001/Offensive_Labs/wiki/SSRF-%E2%80%90-Hints
 
 ### Solutions
 
-En cours
+https://github.com/mathis2001/Offensive_Labs/wiki/SSRF-%E2%80%90-Solutions
