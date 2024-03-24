@@ -10,7 +10,7 @@ En cours
 
 ### Solutions
 
-En cours
+https://github.com/mathis2001/Offensive_Labs/wiki/API%E2%80%90Versioning-%E2%80%90-Solutions
 
 ## IDOR
 
