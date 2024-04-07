@@ -4,7 +4,11 @@ First of all as we land on a 404 error at the webroot, we have to check for tech
 
 ![fuzzing](https://github.com/mathis2001/Offensive_Labs/assets/40497633/1636033e-03a8-400e-9a21-53c0e9859269)
 
-When trying to access it, the api server ask for a basic authentication.
+By using the Seclist's API scpecific wordlists, we can also discover an api endpoint "/api/token" that we will talk about later.
+
+![Fuzzing2](https://github.com/mathis2001/Offensive_Labs/assets/40497633/ae3b9e44-3985-4ece-b505-4158403d1cbe)
+
+When trying to access it, the api documentation, the server ask for a basic authentication.
 
 Basic authentications aren't protected against bruteforcing so by guessing or bruteforcing the authentication, we easily discover the weak credentials (guest:guest). [API2:2023 - Broken Authentication](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/)
 
@@ -93,7 +97,7 @@ A simple url pointing to our server give an error saying that the URL isn't vali
 
 by default, the communications are transmitted through the internal URL "https://internal-communications.example.xyz:1234/satellite/messages". 
 
-Let's try to bypass the check if a simple trick using the character '@' to make the server validate the check while the callback will only consider that "internal-communications.example.xyz" is a username transmitted to our host.
+Let's try to bypass the check with a simple trick using the character '@' to make the server validate the check while the callback will only consider that "internal-communications.example.xyz" is a username transmitted to our host.
 
 ![Success](https://github.com/mathis2001/Offensive_Labs/assets/40497633/7f1f5c41-7c3b-44a7-b651-d84cd8425ba3)
 
@@ -112,5 +116,69 @@ So we can try decrypt the message by using this information. For this you can us
 
 ![flag3](https://github.com/mathis2001/Offensive_Labs/assets/40497633/c20cbd99-ed28-4d44-87da-e98a91bfea6b)
 
-Well done, we found the last flag !
+Well done, we found a new flag !
+
+## Fifth flag ([API2:2023 - Broken Authentication](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/))
+
+For this flag, remember that we found an interesting api endpoint (/api/token) while fuzzing. 
+This endpoint isn't documented in the API documentation so let's analyze it.
+
+First, it seems to accept only POST requests.
+
+![Method](https://github.com/mathis2001/Offensive_Labs/assets/40497633/09568cd2-b093-42be-af1c-c31b47fccb06)
+
+So let's check what happen if we enter a random json payload
+
+![Check](https://github.com/mathis2001/Offensive_Labs/assets/40497633/0b489dd7-0c21-4144-8a95-c6fa77d43152)
+
+Ok so, now we now that the endpoint expect an email, if we look closely the endpoint name, we can understand that the endpoint must be used for user tokens.
+And we have luck because the API documentation give us a potential user email in the "Users" section.
+
+![userdoc](https://github.com/mathis2001/Offensive_Labs/assets/40497633/31b0b6c9-93ef-44c3-a250-72c03d918bfc)
+
+Let's try to do something with it.
+
+![jwt](https://github.com/mathis2001/Offensive_Labs/assets/40497633/1f43f9cf-5b48-4988-b569-dcba6875d170)
+
+Nice, apparently, the endpoint doesn't check for any password and give us the jwt associated with the user email.
+
+Now let's check if we can get the user information via the /api/v2/users/me endpoint.
+
+![flag](https://github.com/mathis2001/Offensive_Labs/assets/40497633/a48e076d-d5d1-494d-922f-7a4d4238fde0)
+
+Flag found !
+
+## Bonus flag ([API8:2023 - Security Misconfiguration](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/))
+
+Being able to account takeover is cool, but we only have one account and it have a very limited "user" role.
+It could be interesting to escalate privileges, for this we can try to exploit the JWT.
+
+The server seems to have some checks as we cannot change the jwt content.
+
+![try1](https://github.com/mathis2001/Offensive_Labs/assets/40497633/97a244b9-8781-401f-9c0a-9fc50f901704)
+
+"None" algorithm doesn't work.
+
+![try2](https://github.com/mathis2001/Offensive_Labs/assets/40497633/3652abaa-a131-4f1e-b370-965bea11b650)
+
+Embedded JWK, HMAC key confusion and other bypass methods as well...
+
+But now that we know that the API already contain some weak and default credentials, maybe we can find the JWT secret.
+
+Let's try to crack the JWT with hashcat and a specific wordlist from Seclists.
+
+![JWT_Secret](https://github.com/mathis2001/Offensive_Labs/assets/40497633/e46061fb-8065-47da-8b40-d630e7391052)
+
+Got a hit!
+
+Now that we have the secret, we can forge a valid JWT with the role "admin".
+
+![JWT_forgery](https://github.com/mathis2001/Offensive_Labs/assets/40497633/de7588a4-dbc2-421d-8628-135255ff7a2d)
+
+And check if the privesc worked with the /api/v2/users/me endpoint.
+
+![flag](https://github.com/mathis2001/Offensive_Labs/assets/40497633/17178b36-9adc-460a-9cc8-7795832a8d60)
+
+Well done :)
+
 
