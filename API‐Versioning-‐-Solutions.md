@@ -8,7 +8,7 @@ By using the Seclist's API scpecific wordlists, we can also discover an api endp
 
 ![Fuzzing2](https://github.com/mathis2001/Offensive_Labs/assets/40497633/ae3b9e44-3985-4ece-b505-4158403d1cbe)
 
-When trying to access it, the api documentation, the server ask for a basic authentication.
+When trying to access the api documentation, the server ask for a basic authentication.
 
 Basic authentications aren't protected against bruteforcing so by guessing or bruteforcing the authentication, we easily discover the weak credentials (guest:guest). [API2:2023 - Broken Authentication](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/)
 
@@ -148,7 +148,7 @@ Now let's check if we can get the user information via the /api/v2/users/me endp
 
 Flag found !
 
-## Bonus flag ([API8:2023 - Security Misconfiguration](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/))
+## Sixth flag ([API8:2023 - Security Misconfiguration](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/))
 
 Being able to account takeover is cool, but we only have one account and it have a very limited "user" role.
 It could be interesting to escalate privileges, for this we can try to exploit the JWT.
@@ -180,5 +180,41 @@ And check if the privesc worked with the /api/v2/users/me endpoint.
 ![flag](https://github.com/mathis2001/Offensive_Labs/assets/40497633/17178b36-9adc-460a-9cc8-7795832a8d60)
 
 Well done :)
+
+## Seventh flag ([Unrestricted File Upload](https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload))
+
+The API documentation show that the users have the ability to upload a custom avatar image. The feature use the endpoint /api/v2/users/me/avatar to do so.
+
+![upload_doc](https://github.com/mathis2001/Offensive_Labs/assets/40497633/bb74dde7-4624-419a-bc83-ff0475f87d82)
+
+Thanks to this, we know that the endpoint use the following json parameters:
+```
+{
+    "filetype":"string",
+    "content":"string"
+}
+```
+As we doesn't know more, we have to check the attended working of the endpoint.
+
+![try1](https://github.com/mathis2001/Offensive_Labs/assets/40497633/9daaa974-9b2c-4165-9ec5-cf1ec1e29e68)
+
+The errors seems generic and doesn't leak much information but as we know that the server is waiting for a file we can try to send a MIME type as filetype.
+
+![try2](https://github.com/mathis2001/Offensive_Labs/assets/40497633/1a901c29-6616-48a2-a722-3ce225291cbc)
+
+Then we get an error saying that the server can't decode the base64. It may mean that the content need to be base64 encoded.
+
+![try3](https://github.com/mathis2001/Offensive_Labs/assets/40497633/c7280df1-2640-4f7f-b5f3-29bf46d62212)
+
+After encoding the content, we get a success message so we have found the attended usage of the endpoint. Our goal now is to find a way to upload malicious files through it so we try to change the MIME type for a potentially dangerous one like "text/html".
+
+![try4](https://github.com/mathis2001/Offensive_Labs/assets/40497633/c31a63f1-fd19-4cd2-a52b-5415c622b70d)
+
+Unfortunately, It doesn't seems to be permitted. But what if the server does only check if the filetype is an image by verifying the start of the MIME type.
+
+![try5](https://github.com/mathis2001/Offensive_Labs/assets/40497633/2a79bf3a-80d8-4852-b44c-10c07b02195f)
+
+Indeed, the server use the end of the MIME type to determine the file extension and generate a random file name with it but doesn't check the consistency of it leading to bypass the MIME type check and upload arbitrary file types. (The flag is in the X-Flag header)
+
 
 
