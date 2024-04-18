@@ -216,5 +216,48 @@ Unfortunately, It doesn't seems to be permitted. But what if the server does onl
 
 Indeed, the server use the end of the MIME type to determine the file extension and generate a random file name with it but doesn't check the consistency of it leading to bypass the MIME type check and upload arbitrary file types. (The flag is in the X-Flag header)
 
+## Eighth flag ([Race Condition](https://cwe.mitre.org/data/definitions/367.html))
+
+An other feature needing to be authenticated is the account deletion feature. The documentation say that the feature allow to delete an account by his email but their is no check on the user sending the request.
+
+![send_link](https://github.com/mathis2001/Offensive_Labs/assets/40497633/1aa26366-4936-480f-8c69-81a3c2ea99b9)
+
+Anyway, it isn't a direct deletion because it use a confirmation link, so we cannot exploit it as it is.
+
+**note**: Having the email content in the HTTP response is only to make it easier.
+
+So first we have to find a way to exploit it, you will probably think first about a Host Header Poisoning and it's a good idea.
+Let's try different injections, here is a list of headers we can use for this:
+
+```
+Host: evil.xyz
+X-Forwarded-For: evil.xyz
+X-Forwarded-Host: evil.xyz
+X-Host: evil.xyz
+Referrer: https://evil.xyz
+Origin: https://evil.xyz
+```
+
+![Header-poisoning](https://github.com/mathis2001/Offensive_Labs/assets/40497633/5a7bfb35-6f0f-4d22-a2be-05ca24680504)
+
+Unfortunately, no one work and even if it worked, their is few chances that a victim click on a deletion link that is not coming from himself.
+
+An other thing that we could try is to bruteforce json parameters to find a potential hidden "test/debug" parameter like "link" or "href" but their is none.
+
+But Now, if you look closely to the generated links generated while fuzzing, you will see that two consecutive requests generates exactly the same link. 
+
+![token](https://github.com/mathis2001/Offensive_Labs/assets/40497633/4f421752-154d-49d2-b397-847a5002b844)
+
+It may mean that the token generation is time-based, and if it is the case, it could be possible to generate the same token for two different users meaning that it could be possible to confirm arbitrary users account deletion.
+
+So now we have to find an other user to test our scenario and we have one in our user details.
+
+![manager](https://github.com/mathis2001/Offensive_Labs/assets/40497633/bf223052-5aa9-4441-9ac0-3ecd091782c8)
+
+Jane Smith is the manager of John Doe whose email is john.doe@example.xyz. A little bit of guessing and we have our test email. (jane.smith@example.xyz)
+
+We can now use the "Group Tab" feature of burp suite (or the intruder or consecutive curl requests) to generate consecutively a deletion link for our user and Jane Smith.
+
+![flag8](https://github.com/mathis2001/Offensive_Labs/assets/40497633/cde768b7-bbbf-4174-8b69-771ba07c1830)
 
 
