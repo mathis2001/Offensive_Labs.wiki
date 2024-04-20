@@ -260,7 +260,7 @@ We can now use the "Group Tab" feature of burp suite (or the intruder or consecu
 
 ![flag8](https://github.com/mathis2001/Offensive_Labs/assets/40497633/cde768b7-bbbf-4174-8b69-771ba07c1830)
 
-## Ninth flag ([API6:2019 - Mass Assignment](https://owasp.org/API-Security/editions/2019/en/0xa6-mass-assignment/)
+## Ninth flag ([API6:2019 - Mass Assignment](https://owasp.org/API-Security/editions/2019/en/0xa6-mass-assignment/))
 
 This flag is hidden in the account creation endpoint, so first, let's take a look at the documentation.
 
