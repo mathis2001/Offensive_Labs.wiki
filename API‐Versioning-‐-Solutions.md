@@ -260,4 +260,38 @@ We can now use the "Group Tab" feature of burp suite (or the intruder or consecu
 
 ![flag8](https://github.com/mathis2001/Offensive_Labs/assets/40497633/cde768b7-bbbf-4174-8b69-771ba07c1830)
 
+## Ninth flag ([API6:2019 - Mass Assignment](https://owasp.org/API-Security/editions/2019/en/0xa6-mass-assignment/)
+
+This flag is hidden in the account creation endpoint, so first, let's take a look at the documentation.
+
+![addaccount-doc](https://github.com/mathis2001/Offensive_Labs/assets/40497633/a4e1fa72-191f-46cb-bc84-563fa2641d90)
+
+We have the needed parameters to try to create an account. So, let's give it a try.
+
+![try1](https://github.com/mathis2001/Offensive_Labs/assets/40497633/dfdc688a-9dda-4505-8924-e380864b7313)
+
+The first try say us that the endpoint need a professional email linked to the company domain (example.xyz)
+
+![try2](https://github.com/mathis2001/Offensive_Labs/assets/40497633/8be3459a-9b80-4357-86bb-e95a0d5ea86c)
+
+The second try send back a 403 code saying us that only admin users can create accounts. Here we can use the JWT vulnerability seen before, but their is an other option.
+
+By looking closely to the documentation, you will see the following line:
+
+![clue](https://github.com/mathis2001/Offensive_Labs/assets/40497633/293694d5-aca2-4288-952c-92727efdec21)
+
+This clue may mean that this var can be tampered in a way that the server think our current user is an admin user (it could maybe being overridden by a user input)
+
+Let's check this scenario by fuzzing this parameter with the Json parameters wordlist used before.
+
+![intruder](https://github.com/mathis2001/Offensive_Labs/assets/40497633/7549ac4c-d010-4ae6-8f6d-14e569bc12eb)
+
+![isAdmin1](https://github.com/mathis2001/Offensive_Labs/assets/40497633/98e2711a-aebd-4008-a583-eeea826447b6)
+
+And we were right, the "isAdmin" var value can be replaced by an arbitrary value.
+
+
+
+
+
 
