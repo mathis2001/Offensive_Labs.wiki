@@ -290,6 +290,41 @@ Let's check this scenario by fuzzing this parameter with the Json parameters wor
 
 And we were right, the "isAdmin" var value can be replaced by an arbitrary value.
 
+## Tenth flag ([A04 Conception non sécurisée - OWASP Top 10:2021](https://owasp.org/Top10/fr/A04_2021-Insecure_Design/))
+
+This flag can be find via the /api/v2/users/me endpoint (PATCH method) allowing to modify the information in your current profile. As for the previous vulnerability, the first thing is to check the documentation. 
+
+![edit-user-doc](https://github.com/mathis2001/Offensive_Labs/assets/40497633/e42869aa-103f-44ff-8ddb-8c74487bab79)
+
+So the first thing to do is to just try the example given in the doc.
+
+![try1](https://github.com/mathis2001/Offensive_Labs/assets/40497633/f45bedd3-5029-43ed-8a93-be1cb459eab5)
+
+Ok, so we have a first error saying that we cannot change our role which is normal as we are not an admin user but it is not interesting for us as we already know that we can easily escalate privileges through the JWT vulnerability.
+
+Let's try without the role parameter.
+
+![try2](https://github.com/mathis2001/Offensive_Labs/assets/40497633/f7adda7c-ba78-4cdc-aff6-b46d72d2bac4)
+
+Okay, it still a normal behavior, next step is to try to change our user email address.
+
+![try3](https://github.com/mathis2001/Offensive_Labs/assets/40497633/a32d00ea-c01f-4de6-a377-55130ecc55e8)
+
+Interesting, unlike the account creation feature, the new_email parameter does not seems to check if the provided email is a company email.
+It might imply a bigger impact if their is no email validation at all. Let's check if we can change our email with an email already existing like jane.smith@example.xyz.
+
+![try4](https://github.com/mathis2001/Offensive_Labs/assets/40497633/aa0dfc13-a951-4b74-a6f4-de89cd89069d)
+
+No error, so it seems that an account takeover is possible, the last thing to do is to check the result.
+
+![flag10](https://github.com/mathis2001/Offensive_Labs/assets/40497633/a20f40c9-1df7-4cdd-b84f-27e0c58332be)
+
+![john](https://github.com/mathis2001/Offensive_Labs/assets/40497633/a5078d93-d297-4acd-8b18-40e9cd60f936)
+
+Jane's account information have been replaced with our information and the John's account doesn't exist anymore with the previous email.
+ATO confirmed !
+
+
 
 
 
