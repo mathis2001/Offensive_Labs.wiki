@@ -1,6 +1,6 @@
 ## Fuzzing
 
-First of all as we land on a 404 error at the webroot, we have to check for technologies used and try to fuzz directories. By doing this, we discover a directory named "apidocs"
+First of all as we land on a 404 error at the webroot, we have to check for technologies used and try to fuzz directories. By doing this, we discover a directory named "apidocs", <a href="https://google.com">test</a>
 
 ![fuzzing](https://github.com/mathis2001/Offensive_Labs/assets/40497633/1636033e-03a8-400e-9a21-53c0e9859269)
 
